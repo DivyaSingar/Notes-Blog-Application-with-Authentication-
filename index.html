@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Notes App with Authentication</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="style.css"></head><body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const api=(url,method='GET',body,token)=>fetch(url,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');return d;});
+
+function Auth({onLogin}){
+  const [mode,setMode]=useState('login');const [f,setF]=useState({name:'',email:'',password:''});const [msg,setMsg]=useState('');
+  const set=k=>e=>setF({...f,[k]:e.target.value});
+  const go=async()=>{try{
+    if(mode==='signup'){await api('/api/signup','POST',f);setMsg('Signup done, now login');setMode('login');}
+    else{const d=await api('/api/login','POST',f);localStorage.setItem('token',d.token);localStorage.setItem('name',d.name);onLogin(d.token);}
+  }catch(e){setMsg(e.message)}};
+  return (<div><h3>{mode==='login'?'Login':'Signup'}</h3>
+    {mode==='signup'&&<p><input placeholder="Name" onChange={set('name')}/></p>}
+    <p><input placeholder="Email" onChange={set('email')}/></p>
+    <p><input type="password" placeholder="Password" onChange={set('password')}/></p>
+    <button onClick={go}>{mode==='login'?'Login':'Signup'}</button>
+    <button className="gray" onClick={()=>setMode(mode==='login'?'signup':'login')}>Switch to {mode==='login'?'Signup':'Login'}</button>
+    <div className="msg">{msg}</div></div>);
+}
+function Notes({token,onLogout}){
+  const [list,setList]=useState([]);const [f,setF]=useState({title:'',content:''});const [editId,setEditId]=useState(null);
+  const load=()=>api('/api/notes','GET',null,token).then(setList).catch(onLogout);
+  useEffect(()=>{load()},[]);
+  const save=async()=>{
+    if(!f.title)return alert('Title required');
+    if(editId) await api('/api/notes/'+editId,'PUT',f,token); else await api('/api/notes','POST',f,token);
+    setF({title:'',content:''});setEditId(null);load();};
+  const del=async id=>{await api('/api/notes/'+id,'DELETE',null,token);load();};
+  return (<div><p>Hello, {localStorage.getItem('name')} <button className="gray" onClick={onLogout}>Logout</button></p>
+    <input placeholder="Title" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
+    <input placeholder="Content" value={f.content} onChange={e=>setF({...f,content:e.target.value})}/>
+    <button onClick={save}>{editId?'Update':'Add Note'}</button>
+    {list.map(n=><div className="card" key={n._id}><b>{n.title}</b><p>{n.content}</p>
+      <button onClick={()=>{setF({title:n.title,content:n.content});setEditId(n._id);}}>Edit</button>
+      <button className="red" onClick={()=>del(n._id)}>Delete</button></div>)}
+  </div>);
+}
+function App(){
+  const [token,setToken]=useState(localStorage.getItem('token'));
+  const logout=()=>{localStorage.clear();setToken(null);};
+  return (<div className="box"><h1>My Notes</h1>{token?<Notes token={token} onLogout={logout}/>:<Auth onLogin={setToken}/>}</div>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

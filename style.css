@@ -1,0 +1,11 @@
+body{font-family:Arial,sans-serif;background:#f2f4f8;margin:0}
+.box{max-width:900px;margin:20px auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px #0002}
+h1{color:#1a4fa0;margin-top:0}
+input,select,textarea,button{padding:8px;margin:4px 4px 4px 0;font-size:14px}
+button{background:#1a4fa0;color:#fff;border:0;border-radius:4px;cursor:pointer}
+button.red{background:#c0392b}button.gray{background:#777}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#e8eefb}
+.msg{color:#c0392b;font-weight:bold}.ok{color:green;font-weight:bold}
+.low{background:#ffd6d6}.card{border:1px solid #ccc;padding:10px;margin:8px 0;border-radius:6px}
+.tabs button{margin-right:6px}
